@@ -1,5 +1,71 @@
 # Weight-Space Experiments on a Mini Qwen3.8-Flash-Next
 
+> **v2.0 (Dec 2026): Real-corpus base + 7 experts + GGUF plug-and-play — [Release v2.0](https://github.com/LuckyCharm99/weightspace-experiment/releases/tag/v2.0-real-corpus-7experts)**
+
+## What's new in v2.0
+
+The foundation was retrained on **245M tokens of FineWeb-Edu** (500× the original
+TinyStories corpus) on a rented RTX A5000, reaching loss ~4.9 — a *real, non-toy* base.
+Seven swappable domain experts were then trained on the frozen base in parallel,
+exported to **GGUF format** with bit-exact round-trip verification, and the abstention
+gate was rebuilt on the new foundation.
+
+### Expert results (all bit-exact attach/detach/swap, diff = 0.00e+00)
+
+| expert | loss off → on | improvement |
+|---|---|---|
+| math | 2.92 → **1.77** | 1.15 |
+| code | 6.61 → **0.81** | 5.80 |
+| sql | 7.42 → **2.05** | 5.37 |
+| regex | 6.66 → **2.71** | 3.96 |
+| chess | 8.00 → **5.34** | 2.67 |
+| logics | 7.10 → **0.91** | 6.18 |
+| units | 5.16 → **1.66** | 3.50 |
+
+### Abstention gate (v2, on the real-corpus base)
+
+- Linear circuit (512 → 8 classes) on the final hidden state: **100 % held-out accuracy**
+- Grid evaluation: **279/320 (87.2 %)** — perfect on empty assembly (40/40) and general (40/40)
+- Empty-assembly adversarial safety: **11/12** (one "Convert the meaning of life to" misclassified as general)
+- Gate logic unchanged: `ABSTAIN ⟺ needed ≠ general ∧ ¬present[needed]`
+- Honest gap: prompt-shape generalization — the circuit overfits to training-format
+  prompts (long, decision-point style) and misroutes shorter test prompts (the
+  "template-drift" documented in v1 persists at 8-way arity).
+
+### GGUF plug-and-play modules
+
+All model files are in standard **GGUF v3** container format (F32, bit-exact
+round-trip verified — 509/509 base tensors, 25/25 per expert):
+
+- `base_model.gguf` (1.05 GB, 274.2M params) — frozen foundation
+- `expert_{math,code,sql,regex,chess,logics,units}.gguf` (24 MB each, 6.3M params) — swappable capability modules
+- `abstention_circuit.pt` (19 KB) — the gate
+
+Load with the provided `src/v2/export_gguf.py:read_gguf()` — download a base + any
+expert, assemble, and the model has that capability; detach and the base is restored
+bit-exactly. (Note: these are standard GGUF *containers*; llama.cpp cannot run the
+custom GDN/GatedResidual/MoE architecture without a bespoke C++ backend.)
+
+### What this closes from v1's limitations
+
+| v1 limitation | v2 status |
+|---|---|
+| TinyStories foundation, answer quality poor | **FineWeb-Edu 245M tokens** — math generation is now correct (`7369 - 622 = 6747`) |
+| Dataset license risk | **Synthetic generators** — no upstream licenses |
+| 3 experts, 40/40 grid on toy base | **7 experts, 279/320 grid on real base** |
+| `.pt` checkpoints only | **GGUF plug-and-play** with bit-exact verification |
+
+### Generation quality (greedy, 50 tokens)
+
+- **math**: correct arithmetic (`7369 - 622 = 6747`)
+- **logics**: correct format (`Premises: If Q then R. Not Q. Therefore not R.
+Validity: valid`)
+- code/sql/chess/regex: repetitive/degenerate (196M base + 600 steps — honest limit)
+
+---
+
+## v1 (original experiment — kept for reference)
+
 A miniature (~197M-parameter) reproduction of Alibaba's Qwen3.8-Flash-Next blueprint
 (3:1 Gated-DeltaNet/Attention hybrid, 4-branch gated residual streams, fine-grained
 MoE with shared expert), trained from scratch on real Hugging Face data — used as a
