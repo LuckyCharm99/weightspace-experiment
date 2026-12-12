@@ -5,6 +5,30 @@
 > **Model files on HuggingFace: [luckycharm99/weightspace-experiment](https://huggingface.co/luckycharm99/weightspace-experiment)** — base + 7 experts + gate circuit, all GGUF with bit-exact round-trip.
 > Also available as a [GitHub release](https://github.com/LuckyCharm99/weightspace-experiment/releases/tag/v2.0-real-corpus-7experts).
 
+
+> ⚠️ **IMPORTANT NOTE ON OUTPUT QUALITY — READ BEFORE USING**
+>
+> **This is a mechanism-level research prototype, NOT a production model.**
+> The generated text quality is poor by design constraints: the base is only
+> 196.5M parameters trained on 245M tokens (1 Chinchilla epoch), and each
+> expert trained for just 600 steps on ~1M synthetic tokens.
+>
+> **What works (validated):** expert swapping, bit-exact attach/detach,
+> presence-gated abstention (100% circuit accuracy, 279/320 grid).
+>
+> **What doesn't:** actual task performance. The math expert outputs wrong
+> numbers (learned format, not arithmetic). Code/SQL experts produce correct
+> syntax but wrong logic. This is expected at this scale.
+>
+> **To get production-quality outputs**, you would need:
+> - Base: 3B+ params, 60B+ tokens (~$7,700 on A100, months of training)
+> - Experts: 5,000+ steps (vs 600)
+> - Or: start from a pretrained base and only train the swappable experts
+>
+> The contribution of this work is the **weight-space surgery mechanism**,
+> not the model's generation quality. See the linked cost analysis for
+> scaling details.
+
 ## What's new in v2.0
 
 The foundation was retrained on **245M tokens of FineWeb-Edu** (500× the original
