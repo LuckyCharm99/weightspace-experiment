@@ -1,6 +1,9 @@
 # Weight-Space Experiments on a Mini Qwen3.8-Flash-Next
 
-> **v2.0 (Dec 2026): Real-corpus base + 7 experts + GGUF plug-and-play — [Release v2.0](https://github.com/LuckyCharm99/weightspace-experiment/releases/tag/v2.0-real-corpus-7experts)**
+**v2.0 (Dec 2026): Real-corpus base + 7 experts + GGUF plug-and-play**
+
+> **Model files on HuggingFace: [luckycharm99/weightspace-experiment](https://huggingface.co/luckycharm99/weightspace-experiment)** — base + 7 experts + gate circuit, all GGUF with bit-exact round-trip.
+> Also available as a [GitHub release](https://github.com/LuckyCharm99/weightspace-experiment/releases/tag/v2.0-real-corpus-7experts).
 
 ## What's new in v2.0
 
@@ -40,6 +43,13 @@ round-trip verified — 509/509 base tensors, 25/25 per expert):
 - `base_model.gguf` (1.05 GB, 274.2M params) — frozen foundation
 - `expert_{math,code,sql,regex,chess,logics,units}.gguf` (24 MB each, 6.3M params) — swappable capability modules
 - `abstention_circuit.pt` (19 KB) — the gate
+
+**Download from [HuggingFace](https://huggingface.co/luckycharm99/weightspace-experiment):**
+
+```bash
+# Base + any expert
+hf download luckycharm99/weightspace-experiment base_model.gguf expert_math.gguf --local-dir .
+```
 
 Load with the provided `src/v2/export_gguf.py:read_gguf()` — download a base + any
 expert, assemble, and the model has that capability; detach and the base is restored
