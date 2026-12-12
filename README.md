@@ -21,13 +21,12 @@
 > syntax but wrong logic. This is expected at this scale.
 >
 > **To get production-quality outputs**, you would need:
-> - Base: 3B+ params, 60B+ tokens (~$7,700 on A100, months of training)
+> - Base: 3B+ params, 60B+ tokens (~$7,700+ on A100, months of training)
 > - Experts: 5,000+ steps (vs 600)
 > - Or: start from a pretrained base and only train the swappable experts
 >
 > The contribution of this work is the **weight-space surgery mechanism**,
-> not the model's generation quality. See the linked cost analysis for
-> scaling details.
+> not the model's generation quality.
 
 ## What's new in v2.0
 
